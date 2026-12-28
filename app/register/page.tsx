@@ -1,129 +1,124 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import React, { useState } from "react";
 import Link from "next/link";
+import { CheckCircle2, Lock, Mail, User } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const { t } = useLanguage();
-  const [name, setName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [status, setStatus] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !password) {
-      setStatus(t("Please fill in all required fields.", "يرجى ملء جميع الحقول الأساسية."));
-      return;
-    }
-    setStatus(
-      t(
-        `Welcome, ${name}! Redirecting to Home...`,
-        `أهلاً بك يا ${name}! جاري التوجيه للصفحة الرئيسية...`
-      )
-    );
-    setTimeout(() => {
-      router.push("/");
-    }, 1000);
+    if (!fullName.trim() || !email.trim() || !password.trim()) return;
+    setSubmitted(true);
   };
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-10 sm:py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md bg-white p-6 sm:p-10 rounded-2xl border border-[#E8E2D9] shadow-sm space-y-6"
-      >
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
+      <div className="w-full max-w-md rounded-2xl border border-[#E8E2D9] bg-white p-6 shadow-sm sm:p-8">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl sm:text-3xl font-serif text-[#2C2520]">
-            {t("Create Account", "إنشاء حساب جديد")}
+          <h1 className="text-2xl font-bold tracking-tight text-[#231F1C] sm:text-3xl">
+            {t.auth.registerTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-[#7A7067]">
-            {t(
-              "Join us to curate and track your custom furniture packages",
-              "انضم إلينا لتنسيق ومتابعة باقات الأثاث الخاصة بمنزلك"
-            )}
+          <p className="text-sm leading-relaxed text-[#5C534A]">
+            {t.auth.registerSubtitle}
           </p>
         </div>
 
-        <form onSubmit={handleRegister} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#5C534A]">
-              {t("Full Name", "الاسم الكامل")}
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t("Sarah Ahmed", "سارة أحمد")}
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E2DDD3] text-sm focus:outline-none focus:border-[#2C2520] transition"
-            />
+        {submitted && (
+          <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{t.auth.successRegister}</span>
           </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#5C534A]">
-              {t("Email Address", "البريد الإلكتروني")}
+            <label
+              htmlFor="register-name"
+              className="block text-sm font-medium text-[#231F1C]"
+            >
+              {t.auth.fullNameLabel}
             </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E2DDD3] text-sm focus:outline-none focus:border-[#2C2520] transition"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#5C534A]">
-              {t("Phone Number (Optional)", "رقم الهاتف (اختياري)")}
-            </label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+20 100 000 0000"
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E2DDD3] text-sm focus:outline-none focus:border-[#2C2520] transition"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#5C534A]">
-              {t("Password", "كلمة المرور")}
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={t("Create a strong password", "أنشئ كلمة مرور قوية")}
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF8F5] border border-[#E2DDD3] text-sm focus:outline-none focus:border-[#2C2520] transition"
-            />
+            <div className="relative">
+              <User className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7F74] ltr:left-3.5 rtl:right-3.5" />
+              <input
+                id="register-name"
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={t.auth.fullNamePlaceholder}
+                className="w-full rounded-xl border border-[#DDD5C9] bg-[#FAF8F5] py-2.5 text-sm text-[#231F1C] outline-none transition focus:border-[#8C583A] focus:bg-white ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+              />
+            </div>
           </div>
 
-          {status && (
-            <p className="text-xs font-medium text-center text-[#2C2520] bg-[#EFECE6] py-2.5 px-3 rounded-lg">
-              {status}
-            </p>
-          )}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-email"
+              className="block text-sm font-medium text-[#231F1C]"
+            >
+              {t.auth.emailLabel}
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7F74] ltr:left-3.5 rtl:right-3.5" />
+              <input
+                id="register-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t.auth.emailPlaceholder}
+                className="w-full rounded-xl border border-[#DDD5C9] bg-[#FAF8F5] py-2.5 text-sm text-[#231F1C] outline-none transition focus:border-[#8C583A] focus:bg-white ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+              />
+            </div>
+          </div>
 
-          <motion.button
-            whileTap={{ scale: 0.98 }}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="register-password"
+              className="block text-sm font-medium text-[#231F1C]"
+            >
+              {t.auth.passwordLabel}
+            </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A7F74] ltr:left-3.5 rtl:right-3.5" />
+              <input
+                id="register-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t.auth.passwordPlaceholder}
+                className="w-full rounded-xl border border-[#DDD5C9] bg-[#FAF8F5] py-2.5 text-sm text-[#231F1C] outline-none transition focus:border-[#8C583A] focus:bg-white ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+              />
+            </div>
+          </div>
+
+          <button
             type="submit"
-            className="w-full py-3.5 rounded-xl bg-[#2C2520] text-[#FAF8F5] text-sm font-medium hover:bg-[#423830] transition mt-2 cursor-pointer"
+            className="mt-2 w-full rounded-xl bg-[#8C583A] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#75482E]"
           >
-            {t("Create Account", "إنشاء الحساب")}
-          </motion.button>
+            {t.auth.registerBtn}
+          </button>
         </form>
 
-        <p className="text-center text-xs text-[#7A7067]">
-          {t("Already have an account?", "لديك حساب بالفعل؟")}{" "}
-          <Link href="/login" className="text-[#2C2520] font-semibold underline">
-            {t("Log In", "تسجيل الدخول")}
+        <p className="mt-6 text-center text-sm text-[#5C534A]">
+          {t.auth.haveAccount}{" "}
+          <Link
+            href="/login"
+            className="font-semibold text-[#8C583A] transition hover:underline"
+          >
+            {t.auth.goLogin}
           </Link>
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 }
